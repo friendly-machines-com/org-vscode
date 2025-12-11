@@ -7,62 +7,51 @@ const os = require("os");
 module.exports = function () {
     let config = vscode.workspace.getConfiguration("Org-vscode");
     let folderPath = config.get("folderPath");
-    let folder;
     let titles = [];
     let listObject = {};
-    let splitTitle;
-    readFiles();
-    function readFiles() {
-        fs.readdir(setMainDir(), (err, items) => {
-            for (let i = 0; i < items.length; i++) {
-                if (items[i].includes(".org")) {
-                    let fileText;
-                    fileText = fs.readFileSync(path.join(setMainDir(), items[i]), "utf8");
-                    if (fileText.includes("#+TITLE:") && fileText.match(/\#\+TITLE.*/gi) !== null) {
-                        let fileName = items[i];
-                        let getTitle = fileText.match(/\#\+TITLE.*/gi);
-                        splitTitle = getTitle
-                            .join("")
-                            .split("#+TITLE:")
-                            .join("")
-                            .trim();
-                        titles.push(splitTitle);
-                        for (let j = 0; j < titles.length; j++) {
-                            if (listObject[titles[j]] === undefined) {
-                                listObject[titles[j]] = "";
-                            }
-                            if (listObject[titles[j]] === "") {
-                                listObject[titles[j]] = fileName;
-                            }
-                        }
-                    }
+
+    const dir = setMainDir();
+    let items;
+    try {
+        items = fs.readdirSync(dir);
+    } catch (err) {
+        vscode.window.showErrorMessage("Failed to read directory: " + dir);
+        return;
+    }
+
+    for (let i = 0; i < items.length; i++) {
+        if (items[i].endsWith(".org") && !items[i].startsWith(".")) {
+            const fullPath = path.join(dir, items[i]);
+            let fileText;
+            try {
+                fileText = fs.readFileSync(fullPath, "utf8");
+            } catch (err) {
+                continue;
+            }
+            const match = fileText.match(/^\#\+TITLE:\s*(.*)$/mi);
+            if (match) {
+                const title = match[1].trim();
+                if (title && !listObject[title]) {
+                    titles.push(title);
+                    listObject[title] = fullPath;
                 }
-                setQuickPick();
             }
-        });
+        }
     }
-    function setQuickPick() {
-        vscode.window.showQuickPick(titles).then((title) => {
-            if (title in listObject) {
-                let fullpath = path.join(setMainDir(), listObject[title]);
-                vscode.workspace.openTextDocument(vscode.Uri.file(fullpath)).then(doc => {
-                    vscode.window.showTextDocument(doc, vscode.ViewColumn.Beside, true);
-                });
-            }
-        });
-    }
-    /**
-     * Get the Main Directory
-     */
+
+    vscode.window.showQuickPick(titles.sort()).then((title) => {
+        if (title && listObject[title]) {
+            vscode.workspace.openTextDocument(vscode.Uri.file(listObject[title])).then(doc => {
+                vscode.window.showTextDocument(doc, vscode.ViewColumn.Beside, true);
+            });
+        }
+    });
+
     function setMainDir() {
         if (folderPath === "") {
-            let homeDir = os.homedir();
-            folder = path.join(homeDir, "VSOrgFiles");
+            return path.join(os.homedir(), "VSOrgFiles");
         }
-        else {
-            folder = folderPath;
-        }
-        return folder;
+        return folderPath;
     }
 };
 //# sourceMappingURL=titles.js.map
