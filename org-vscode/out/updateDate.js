@@ -15,7 +15,7 @@ module.exports = function () {
     fs.readdir(setMainDir(), (err, items) => {
         for (let i = 0; i < items.length; i++) {
             //make sure its an org file
-            if (items[i].includes(".org")) {
+            if (items[i].endsWith(".org") && !items[i].startsWith(".")) {
                 let fileText;
                 fileText = fs
                     .readFileSync(path.join(setMainDir(), items[i]))
