@@ -11,7 +11,7 @@ module.exports = function () {
     const position = activeTextEditor.selection.active.line;
     const currentLine = document.lineAt(position);
     let workspaceEdit = new vscode.WorkspaceEdit();
-    const config = vscode.workspace.getConfiguration("vsorg");
+    const config = vscode.workspace.getConfiguration("Org-vscode");
     const dateFormat = config.get("dateFormat");
     // Messages
     const fullDateMessage = new showMessage_1.WindowMessage("warning", "Full date must be entered", false, false);
