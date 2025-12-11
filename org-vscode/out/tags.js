@@ -65,7 +65,6 @@ module.exports = function () {
             if (selectedTag && tagMap[selectedTag]) {
                 const items = tagMap[selectedTag].map(f => ({
                     label: f.title,
-                    description: path.basename(f.filePath),
                     filePath: f.filePath
                 }));
                 vscode.window.showQuickPick(items).then(selected => {
