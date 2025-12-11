@@ -28,7 +28,7 @@
         "orgMode",
         "scheduler"
     ],
-    "main": "./org-vscode/out/extension",
+    "main": "./dist/extension.js",
     "contributes": {
         "configurationDefaults": {
             "[vso]": {
@@ -274,14 +274,16 @@
         "compile": "node ./node_modules/typescript/bin/tsc -p ./",
         "watch": "node ./node_modules/typescript/bin/tsc -watch -p ./",
         "fetch-media": "node ./scripts/fetch-media.js",
-        "package": "node ./node_modules/@vscode/vsce/vsce package"
+        "bundle": "./node_modules/esbuild/bin/esbuild ./org-vscode/out/extension.js --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+        "package": "npm run bundle && node ./node_modules/@vscode/vsce/vsce package"
     },
     "devDependencies": {
         "@types/mocha": "^2.2.42",
         "@types/node": "^18.0.0",
         "@types/vscode": "^1.70.0",
-        "typescript": "^5.5.4",
-        "@vscode/vsce": "^2.22.0"
+        "@vscode/vsce": "^2.22.0",
+        "esbuild": "^0.27.1",
+        "typescript": "^5.5.4"
     },
     "dependencies": {
         "fs-extra": "^7.0.0",
