@@ -46,14 +46,10 @@ module.exports = function () {
         new showMessage_1.WindowMessage("information", "All SCHEDULED dates have been updated to the new date format.", false, false).showMessage();
     });
     function setMainDir() {
-        if (folderPath === "") {
-            let homeDir = os.homedir();
-            folder = path.join(homeDir, "VSOrgFiles");
+        if (!folderPath || folderPath.trim() === "") {
+            return path.join(os.homedir(), "VSOrgFiles");
         }
-        else {
-            folder = folderPath;
-        }
-        return folder;
+        return folderPath;
     }
 };
 //# sourceMappingURL=updateDate.js.map
